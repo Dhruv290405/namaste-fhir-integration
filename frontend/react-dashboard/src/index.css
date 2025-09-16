@@ -1,0 +1,240 @@
+/* NAMASTE-FHIR React Dashboard CSS */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Roboto', 'Helvetica Neue', 'Arial', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #f5f5f5;
+}
+
+code {
+  font-family: 'Courier New', 'Monaco', 'Consolas', monospace;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Loading spinner animation */
+.loading-spinner {
+  border: 3px solid #f3f3f3;
+  border-top: 3px solid #1976d2;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Custom Material-UI overrides */
+.MuiDataGrid-root {
+  border: none !important;
+}
+
+.MuiDataGrid-cell:focus,
+.MuiDataGrid-cell:focus-within {
+  outline: none !important;
+}
+
+.MuiDataGrid-columnHeader:focus,
+.MuiDataGrid-columnHeader:focus-within {
+  outline: none !important;
+}
+
+/* Code highlighting */
+.code-highlight {
+  background-color: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 4px;
+  padding: 8px 12px;
+  font-family: 'Courier New', monospace;
+  font-size: 0.875rem;
+  margin: 4px 0;
+}
+
+.namaste-code {
+  color: #2e7d32;
+  font-weight: 600;
+}
+
+.icd11-code {
+  color: #d32f2f;
+  font-weight: 600;
+}
+
+/* Status indicators */
+.status-active {
+  color: #2e7d32;
+  background-color: rgba(76, 175, 80, 0.1);
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.status-inactive {
+  color: #757575;
+  background-color: rgba(158, 158, 158, 0.1);
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.status-pending {
+  color: #f57c00;
+  background-color: rgba(255, 152, 0, 0.1);
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.status-validated {
+  color: #2e7d32;
+  background-color: rgba(76, 175, 80, 0.1);
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.status-rejected {
+  color: #d32f2f;
+  background-color: rgba(244, 67, 54, 0.1);
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* Mapping confidence indicators */
+.confidence-high {
+  color: #2e7d32;
+  font-weight: 600;
+}
+
+.confidence-medium {
+  color: #f57c00;
+  font-weight: 600;
+}
+
+.confidence-low {
+  color: #d32f2f;
+  font-weight: 600;
+}
+
+/* Multi-language text */
+.text-devanagari {
+  font-family: 'Noto Sans Devanagari', 'Mangal', 'Arial Unicode MS', sans-serif;
+  font-size: 1.1em;
+}
+
+.text-arabic {
+  font-family: 'Noto Sans Arabic', 'Arial Unicode MS', sans-serif;
+  direction: rtl;
+  font-size: 1.1em;
+}
+
+.text-tamil {
+  font-family: 'Noto Sans Tamil', 'Latha', 'Arial Unicode MS', sans-serif;
+  font-size: 1.1em;
+}
+
+/* Dashboard cards */
+.dashboard-card {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 12px !important;
+}
+
+.dashboard-card-icon {
+  font-size: 2.5rem !important;
+  opacity: 0.8;
+}
+
+/* Search results */
+.search-result-item {
+  border-left: 4px solid #1976d2;
+  padding: 12px;
+  margin: 8px 0;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  transition: all 0.2s ease-in-out;
+}
+
+.search-result-item:hover {
+  background-color: #e3f2fd;
+  transform: translateX(4px);
+}
+
+.search-result-namaste {
+  border-left-color: #2e7d32;
+}
+
+.search-result-icd11 {
+  border-left-color: #d32f2f;
+}
+
+.search-result-mapping {
+  border-left-color: #f57c00;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .dashboard-card {
+    margin-bottom: 16px;
+  }
+  
+  .MuiDataGrid-root {
+    font-size: 0.75rem;
+  }
+}
+
+/* Print styles */
+@media print {
+  body {
+    background: white !important;
+  }
+  
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .code-highlight {
+    border-width: 2px;
+  }
+  
+  .search-result-item {
+    border-left-width: 6px;
+  }
+}

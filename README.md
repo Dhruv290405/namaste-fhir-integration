@@ -69,12 +69,13 @@
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Node.js >= 18.0.0
-- Docker & Docker Compose
-- PostgreSQL 15+
-- Redis 7+
+- **Node.js** >= 18.0.0
+- **Docker & Docker Compose** (recommended)
+- **PostgreSQL** 15+ (or use Docker)
+- **Redis** 7+ (or use Docker)
+- **PowerShell** (on Windows)
 
-### Installation
+### 🎯 One-Click Setup (Recommended)
 
 1. **Clone the repository**
    ```bash
@@ -82,36 +83,83 @@
    cd namaste-fhir-integration
    ```
 
-2. **Environment Setup**
+2. **Run the setup script**
+   ```powershell
+   # On Windows
+   .\scripts\setup-dev.ps1
+   
+   # Follow the interactive menu to:
+   # 1. Full Docker Setup (Easiest)
+   # 2. Development Mode (Services + Frontend)
+   # 3. Frontend Only
+   ```
+
+### 🛠️ Manual Setup
+
+1. **Environment Configuration**
    ```bash
    cp .env.example .env
-   # Edit .env with your configuration
+   # Edit .env with your configuration (ABHA keys, WHO API keys, etc.)
+   ```
+
+2. **Database Setup**
+   ```bash
+   # Using Docker (Recommended)
+   docker-compose up -d postgres redis elasticsearch
+   
+   # Initialize database
+   docker exec -i namaste-postgres psql -U postgres -d namaste_db < database/init.sql
+   
+   # Load sample data (optional)
+   docker exec -i namaste-postgres psql -U postgres -d namaste_db < data/sample-seed.sql
    ```
 
 3. **Install Dependencies**
    ```bash
    npm install
+   cd services/api-gateway && npm install
+   cd ../abha-auth && npm install
+   cd ../../frontend/react-dashboard && npm install
    ```
 
-4. **Database Setup**
+4. **Start Services**
    ```bash
-   npm run migrate
-   npm run seed
-   ```
-
-5. **Start Development Environment**
-   ```bash
-   # Using Docker (Recommended)
-   npm run docker:up
+   # Full Docker environment
+   docker-compose up --build
    
-   # Or manually
-   npm run dev
+   # Or start services individually
+   cd services/api-gateway && npm run dev
+   cd services/abha-auth && npm run dev
+   cd frontend/react-dashboard && npm start
    ```
 
-6. **Access Services**
-   - **Dashboard**: http://localhost:3080
-   - **API Gateway**: http://localhost:3000
-   - **API Documentation**: http://localhost:3000/docs
+### 🌐 Access Points
+
+Once everything is running:
+
+- **🎨 Dashboard**: http://localhost:3080
+- **🔗 API Gateway**: http://localhost:3000  
+- **📚 API Documentation**: http://localhost:3000/api/docs
+- **❤️ Health Check**: http://localhost:3000/health
+- **📊 Metrics**: http://localhost:3000/metrics
+- **🗄️ Database**: localhost:5432 (postgres/password)
+- **🗂️ Redis**: localhost:6379
+- **📈 Kibana**: http://localhost:5601
+
+### 🔐 Test Login
+
+For development testing:
+- **ABHA ID**: `91-0000-0000-0000`
+- **OTP**: `123456` (mock OTP)
+
+### 🎮 Demo Features
+
+The platform comes with sample data for:
+- 25+ NAMASTE AYUSH codes (Ayurveda, Unani, Siddha, Homeopathy, Yoga)
+- 20+ WHO ICD-11 TM2 codes
+- Pre-mapped terminology relationships
+- Sample patient data and diagnoses
+- Multi-language support (Hindi, Tamil, Arabic, Sanskrit)
 
 ## 📁 Project Structure
 
