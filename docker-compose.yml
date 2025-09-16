@@ -1,0 +1,231 @@
+version: '3.8'
+
+services:
+  # API Gateway
+  api-gateway:
+    build: 
+      context: ./services/api-gateway
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - ABHA_AUTH_SERVICE_URL=http://abha-auth:3001
+      - NAMASTE_SERVICE_URL=http://namaste-codes:3002
+      - ICD11_SERVICE_URL=http://icd11-tm2:3003
+      - FHIR_SERVICE_URL=http://fhir-terminology:3004
+      - MAPPER_SERVICE_URL=http://smart-mapper:3005
+      - MULTILINGUAL_SERVICE_URL=http://multilingual:3006
+      - LOGGER_SERVICE_URL=http://activity-logger:3007
+    depends_on:
+      - abha-auth
+      - namaste-codes
+      - icd11-tm2
+      - fhir-terminology
+      - smart-mapper
+      - multilingual
+      - activity-logger
+      - redis
+      - postgres
+    networks:
+      - namaste-network
+
+  # ABHA Authentication Service
+  abha-auth:
+    build:
+      context: ./services/abha-auth
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/namaste_db
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=${JWT_SECRET}
+      - ABHA_CLIENT_ID=${ABHA_CLIENT_ID}
+      - ABHA_CLIENT_SECRET=${ABHA_CLIENT_SECRET}
+      - ABHA_BASE_URL=${ABHA_BASE_URL}
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - namaste-network
+
+  # NAMASTE Codes Service
+  namaste-codes:
+    build:
+      context: ./services/namaste-codes
+    ports:
+      - "3002:3002"
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/namaste_db
+      - REDIS_URL=redis://redis:6379
+    volumes:
+      - ./data/namaste-codes.csv:/app/data/namaste-codes.csv:ro
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - namaste-network
+
+  # WHO ICD-11 TM2 Service
+  icd11-tm2:
+    build:
+      context: ./services/icd11-tm2
+    ports:
+      - "3003:3003"
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/namaste_db
+      - REDIS_URL=redis://redis:6379
+      - WHO_ICD11_API_URL=${WHO_ICD11_API_URL}
+      - WHO_CLIENT_ID=${WHO_CLIENT_ID}
+      - WHO_CLIENT_SECRET=${WHO_CLIENT_SECRET}
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - namaste-network
+
+  # FHIR Terminology Service
+  fhir-terminology:
+    build:
+      context: ./services/fhir-terminology
+    ports:
+      - "3004:3004"
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/namaste_db
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - namaste-network
+
+  # Smart Mapper Service
+  smart-mapper:
+    build:
+      context: ./services/smart-mapper
+    ports:
+      - "3005:3005"
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/namaste_db
+      - REDIS_URL=redis://redis:6379
+      - ML_MODEL_PATH=/app/models
+    volumes:
+      - ./models:/app/models:ro
+    depends_on:
+      - postgres
+      - redis
+      - namaste-codes
+      - icd11-tm2
+    networks:
+      - namaste-network
+
+  # Multilingual Service
+  multilingual:
+    build:
+      context: ./services/multilingual
+    ports:
+      - "3006:3006"
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/namaste_db
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - namaste-network
+
+  # Activity Logger Service
+  activity-logger:
+    build:
+      context: ./services/activity-logger
+    ports:
+      - "3007:3007"
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/namaste_db
+      - REDIS_URL=redis://redis:6379
+      - ELASTICSEARCH_URL=http://elasticsearch:9200
+    depends_on:
+      - postgres
+      - redis
+      - elasticsearch
+    networks:
+      - namaste-network
+
+  # React Dashboard
+  react-dashboard:
+    build:
+      context: ./frontend/react-dashboard
+    ports:
+      - "3080:3000"
+    environment:
+      - REACT_APP_API_BASE_URL=http://localhost:3000
+    depends_on:
+      - api-gateway
+    networks:
+      - namaste-network
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_DB=namaste_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - namaste-network
+
+  # Redis for Caching
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - namaste-network
+
+  # Elasticsearch for Logging
+  elasticsearch:
+    image: elasticsearch:8.8.0
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    networks:
+      - namaste-network
+
+  # Kibana for Log Visualization
+  kibana:
+    image: kibana:8.8.0
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    ports:
+      - "5601:5601"
+    depends_on:
+      - elasticsearch
+    networks:
+      - namaste-network
+
+networks:
+  namaste-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+  elasticsearch_data:

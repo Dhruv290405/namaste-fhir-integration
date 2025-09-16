@@ -1,0 +1,77 @@
+{
+  "name": "namaste-fhir-integration",
+  "version": "1.0.0",
+  "description": "FHIR R4-compliant terminology microservice integrating India's NAMASTE AYUSH codes with WHO ICD-11 TM2 for EMR systems",
+  "main": "index.js",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:gateway\" \"npm run dev:services\"",
+    "dev:gateway": "cd services/api-gateway && npm run dev",
+    "dev:services": "concurrently \"npm run dev:abha\" \"npm run dev:namaste\" \"npm run dev:icd11\" \"npm run dev:fhir\" \"npm run dev:mapper\"",
+    "dev:abha": "cd services/abha-auth && npm run dev",
+    "dev:namaste": "cd services/namaste-codes && npm run dev",
+    "dev:icd11": "cd services/icd11-tm2 && npm run dev",
+    "dev:fhir": "cd services/fhir-terminology && npm run dev",
+    "dev:mapper": "cd services/smart-mapper && npm run dev",
+    "dev:frontend": "cd frontend/react-dashboard && npm start",
+    "build": "npm run build:services && npm run build:frontend",
+    "build:services": "npm run build --workspaces",
+    "build:frontend": "cd frontend/react-dashboard && npm run build",
+    "test": "jest",
+    "test:services": "npm run test --workspaces",
+    "test:integration": "jest tests/integration",
+    "docker:build": "docker-compose build",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "migrate": "node scripts/migrate.js",
+    "seed": "node scripts/seed.js",
+    "lint": "eslint . --ext .js,.ts,.jsx,.tsx",
+    "lint:fix": "eslint . --ext .js,.ts,.jsx,.tsx --fix",
+    "format": "prettier --write \"**/*.{js,ts,jsx,tsx,json,md}\""
+  },
+  "workspaces": [
+    "services/*",
+    "frontend/*"
+  ],
+  "keywords": [
+    "fhir",
+    "healthcare",
+    "namaste",
+    "icd-11",
+    "tm2",
+    "ayush",
+    "abha",
+    "emr",
+    "ehr",
+    "terminology",
+    "microservices",
+    "india-healthcare"
+  ],
+  "author": "Healthcare Integration Team",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "concurrently": "^8.0.0",
+    "eslint": "^8.0.0",
+    "jest": "^29.0.0",
+    "prettier": "^3.0.0",
+    "typescript": "^5.0.0"
+  },
+  "dependencies": {
+    "dotenv": "^16.0.0",
+    "winston": "^3.8.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/your-org/namaste-fhir-integration.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-org/namaste-fhir-integration/issues"
+  },
+  "homepage": "https://github.com/your-org/namaste-fhir-integration#readme"
+}
